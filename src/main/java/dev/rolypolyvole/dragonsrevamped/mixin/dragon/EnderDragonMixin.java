@@ -346,6 +346,11 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
         return original * 1.7F * (float) ModConfig.getCurrent().getDragon().getSpeedMultiplier() * attackManager.getSpeedMultiplier();
     }
 
+    @ModifyConstant(method = "aiStep()V", constant = @Constant(doubleValue = 0.1))
+    private double verticalAcceleration(double original) {
+        return 0.01;
+    }
+
     @WrapOperation(method = "checkWalls", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
     private boolean breakBlockWithAnimation(ServerLevel level, BlockPos pos, boolean movedByPiston, Operation<Boolean> original) {
         BlockState state = level.getBlockState(pos);

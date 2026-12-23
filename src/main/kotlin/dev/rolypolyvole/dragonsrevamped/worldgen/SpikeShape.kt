@@ -12,7 +12,7 @@ class SpikeShape(spike: EndSpikeFeature.EndSpike, minY: Int, random: RandomSourc
     val crystalY = spike.height
     val tipBaseY = crystalY - TipStructure.HEIGHT
     val bottomY = max(minY, tipBaseY - SPIRE_HEIGHT)
-    val baseRadius = Mth.clamp(spireHeight() / 10 + 2, 4, 9)
+    val baseRadius = (spireHeight() / 10 + 2).coerceIn(4, 9)
 
     private val leanX: Float
     private val leanZ: Float

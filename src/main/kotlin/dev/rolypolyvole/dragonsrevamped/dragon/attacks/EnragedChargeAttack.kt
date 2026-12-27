@@ -24,7 +24,7 @@ class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     private var shouldEnd = false
 
     override fun start(): Boolean {
-        chargesRemaining = ModConfig.current.fighters.coerceIn(4, 7)
+        chargesRemaining = (ModConfig.current.fighters + 2).coerceAtMost(5)
 
         return startNextCharge()
     }

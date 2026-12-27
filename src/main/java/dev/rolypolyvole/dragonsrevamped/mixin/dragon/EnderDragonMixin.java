@@ -217,7 +217,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
                 double dx = entity.getX() - centerX;
                 double dz = entity.getZ() - centerZ;
                 double distanceSqr = Math.max(dx * dx + dz * dz, 0.1);
-                double strength = 4.0 * knockback / distanceSqr;
+                double strength = 4.0 * knockback * attackManager.getLaunchMultiplier() / distanceSqr;
 
                 Vec3 push = new Vec3(dx * strength, 0.2 * knockback, dz * strength);
                 launch(entity, launchDirection == null ? push : turnForward(push, launchDirection));
@@ -249,7 +249,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
 
         Vec3 after = entity.getDeltaMovement();
         double speed = after.horizontalDistance();
-        double maxSpeed = Math.max(before.horizontalDistance(), MAX_LAUNCH_SPEED);
+        double maxSpeed = Math.max(before.horizontalDistance(), MAX_LAUNCH_SPEED * attackManager.getLaunchLimitMultiplier());
         double maxLift = Math.max(before.y, MAX_LAUNCH_LIFT);
         double scale = speed > maxSpeed ? maxSpeed / speed : 1.0;
 

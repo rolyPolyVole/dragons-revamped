@@ -29,6 +29,8 @@ abstract class AbstractDragonAttack(protected val dragon: EnderDragon) {
     open fun getTurnSpeedMultiplier(): Float = 1.0f
 
     open fun getLaunchDirection(): Vec3? = null
+    open fun getLaunchMultiplier(): Double = 1.0
+    open fun getLaunchLimitMultiplier(): Double = 1.0
 
     open fun allowsRoaring(): Boolean = true
     open fun allowsReturnToCenter(): Boolean = true

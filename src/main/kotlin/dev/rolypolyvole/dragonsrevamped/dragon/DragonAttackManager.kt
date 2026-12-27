@@ -35,6 +35,8 @@ class DragonAttackManager(private val dragon: EnderDragon) {
     val speedMultiplier: Float; get() = currentAttack?.getSpeedMultiplier() ?: 1.0F
     val turnSpeedMultiplier: Float; get() = currentAttack?.getTurnSpeedMultiplier() ?: 1.0F
     val launchDirection: Vec3?; get() = currentAttack?.getLaunchDirection()
+    val launchMultiplier: Double; get() = currentAttack?.getLaunchMultiplier() ?: 1.0
+    val launchLimitMultiplier: Double; get() = currentAttack?.getLaunchLimitMultiplier() ?: 1.0
 
     fun tick() {
         tickRoar()

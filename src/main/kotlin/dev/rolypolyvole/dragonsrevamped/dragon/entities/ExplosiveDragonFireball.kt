@@ -1,5 +1,7 @@
 package dev.rolypolyvole.dragonsrevamped.dragon.entities
 
+import dev.rolypolyvole.dragonsrevamped.config.ModConfig
+import dev.rolypolyvole.dragonsrevamped.data.DragonDamageTypes
 import dev.rolypolyvole.dragonsrevamped.util.ExplosionAnimation
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
@@ -65,10 +67,12 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
     private fun createExplosion(level: ServerLevel, pos: Vec3, directHit: Entity?) {
         val blocks = captureBlocks(level, pos)
 
+        val maxDamage = ModConfig.current.damage.fireball.forDifficulty(level.difficulty)
+
         level.explode(
             this,
-            damageSources().explosion(this, dragon),
-            FireballDamage(directHit),
+            DragonDamageTypes.dragonFireball(level, this, dragon),
+            FireballDamage(maxDamage, directHit),
             pos.x, pos.y, pos.z,
             2.2F,
             false,
@@ -101,20 +105,19 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
         return blocks
     }
 
-    private class FireballDamage(private val directHit: Entity?) : ExplosionDamageCalculator() {
+    private class FireballDamage(private val maxDamage: Float, private val directHit: Entity?) : ExplosionDamageCalculator() {
         override fun getEntityDamageAmount(explosion: Explosion, entity: Entity, exposure: Float): Float {
-            if (entity === directHit) return MAX_DAMAGE.toFloat()
+            if (entity === directHit) return maxDamage
 
             val distance = sqrt(entity.boundingBox.distanceToSqr(explosion.center()))
             val reach = explosion.radius() * 2.0
             val falloff = Mth.clampedLerp(distance / reach, 1.0, EDGE_DAMAGE)
 
-            return (MAX_DAMAGE * falloff * exposure).toFloat()
+            return (maxDamage * falloff * exposure).toFloat()
         }
     }
 
     private companion object {
-        const val MAX_DAMAGE = 28.0
         const val EDGE_DAMAGE = 0.4
         const val SURFACE_OFFSET = 0.2
     }

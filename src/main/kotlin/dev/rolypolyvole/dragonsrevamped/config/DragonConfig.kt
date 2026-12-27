@@ -57,6 +57,7 @@ class DamageConfig(
     val headContact: DifficultyDamage = DifficultyDamage(9.0F, 16.0F, 24.0F),
     val wingContact: DifficultyDamage = DifficultyDamage(6.5F, 11.0F, 16.5F),
     val lightning: DifficultyDamage = DifficultyDamage(6.75F, 11.5F, 17.25F),
+    val fireball: DifficultyDamage = DifficultyDamage(15.0F, 28.0F, 42.0F),
     val protectionEffectiveness: Double = 0.5
 )
 

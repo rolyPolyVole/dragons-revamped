@@ -21,7 +21,7 @@ class DragonAttackManager(private val dragon: EnderDragon) {
         List(5) { FireballAttack.FireballAttackType },
         List(3) { LightningAttack.LightningAttackType },
         List(4) { BreathAttack.LowDiveAttackType },
-        List(fighters.coerceAtMost(4)) { EnragedChargeAttack.EnragedChargeAttackType }
+        List((fighters / 2).coerceIn(1, 2)) { EnragedChargeAttack.EnragedChargeAttackType }
     ).flatten()
 
     private var currentAttack: AbstractDragonAttack? = null

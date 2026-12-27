@@ -210,14 +210,17 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
         double centerX = (body.getBoundingBox().minX + body.getBoundingBox().maxX) / 2.0;
         double centerZ = (body.getBoundingBox().minZ + body.getBoundingBox().maxZ) / 2.0;
 
+        Vec3 launchDirection = shouldTickAttacks() ? attackManager.getLaunchDirection() : null;
+
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity livingEntity) {
                 double dx = entity.getX() - centerX;
                 double dz = entity.getZ() - centerZ;
                 double distanceSqr = Math.max(dx * dx + dz * dz, 0.1);
-                double horizontal = 4.0 * knockback / distanceSqr;
+                double strength = 4.0 * knockback / distanceSqr;
 
-                launch(entity, dx * horizontal, 0.2 * knockback, dz * horizontal);
+                Vec3 push = new Vec3(dx * strength, 0.2 * knockback, dz * strength);
+                launch(entity, launchDirection == null ? push : turnForward(push, launchDirection));
 
                 boolean isSitting = phaseManager.getCurrentPhase().isSitting();
                 boolean onCooldown = livingEntity.getLastHurtByMobTimestamp() >= entity.tickCount - 2;
@@ -234,9 +237,15 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
     }
 
     @Unique
-    private void launch(Entity entity, double x, double y, double z) {
+    private Vec3 turnForward(Vec3 push, Vec3 direction) {
+        double forward = push.dot(direction);
+        return forward < 0.0 ? push.subtract(direction.scale(2.0 * forward)) : push;
+    }
+
+    @Unique
+    private void launch(Entity entity, Vec3 push) {
         Vec3 before = entity.getDeltaMovement();
-        entity.push(x, y, z);
+        entity.push(push.x, push.y, push.z);
 
         Vec3 after = entity.getDeltaMovement();
         double speed = after.horizontalDistance();

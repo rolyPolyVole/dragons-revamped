@@ -4,6 +4,7 @@ import dev.rolypolyvole.dragonsrevamped.config.ModConfig
 import dev.rolypolyvole.dragonsrevamped.util.broadcastSound
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
+import net.minecraft.world.phys.Vec3
 
 class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
@@ -83,6 +84,8 @@ class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     override fun getSpeedMultiplier(): Float = currentCharge?.getSpeedMultiplier() ?: 1.0f
     override fun getTurnSpeedMultiplier(): Float = currentCharge?.getTurnSpeedMultiplier() ?: 1.0f
+
+    override fun getLaunchDirection(): Vec3? = currentCharge?.getLaunchDirection()
 
     override fun shouldEnd(): Boolean = shouldEnd
 }

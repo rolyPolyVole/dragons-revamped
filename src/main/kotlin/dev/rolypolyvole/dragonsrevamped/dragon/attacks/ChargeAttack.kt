@@ -93,6 +93,8 @@ class ChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         return 2.5F
     }
 
+    override fun getLaunchDirection(): Vec3? = direction?.multiply(1.0, 0.0, 1.0)?.normalize()
+
     override fun shouldEnd(): Boolean {
         if (shouldEnd || ticks > 200) return true
         if (resurfacing) return dragon.position().distanceTo(targetLocation!!) < 5.0

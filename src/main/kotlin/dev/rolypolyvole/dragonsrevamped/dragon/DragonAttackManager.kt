@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase
+import net.minecraft.world.phys.Vec3
 import kotlin.math.sqrt
 
 class DragonAttackManager(private val dragon: EnderDragon) {
@@ -33,6 +34,7 @@ class DragonAttackManager(private val dragon: EnderDragon) {
 
     val speedMultiplier: Float; get() = currentAttack?.getSpeedMultiplier() ?: 1.0F
     val turnSpeedMultiplier: Float; get() = currentAttack?.getTurnSpeedMultiplier() ?: 1.0F
+    val launchDirection: Vec3?; get() = currentAttack?.getLaunchDirection()
 
     fun tick() {
         tickRoar()

@@ -64,7 +64,7 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
             damageSources().explosion(this, dragon),
             null,
             pos.x, pos.y, pos.z,
-            2.5F,
+            2.2F,
             false,
             Level.ExplosionInteraction.MOB
         )

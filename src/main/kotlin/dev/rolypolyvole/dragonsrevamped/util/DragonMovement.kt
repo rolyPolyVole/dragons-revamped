@@ -7,22 +7,57 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.phys.Vec3
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val MAX_ARENA_DISTANCE = 150.0
 private const val CHUNK_TICKET_INTERVAL = 10
 private const val CHUNK_TICKET_RADIUS = 3
 private const val MAX_DEPTH_BELOW_PODIUM = 50
 
+private const val CLIENT_DELAY = 3
+private const val NECK_START = 2.75
+private const val NECK_SEGMENTS = 5
+private const val NECK_SEGMENT_LENGTH = 0.625
+private const val NECK_BEND = 1.5F
+private const val HEAD_LENGTH = 0.625
+
 fun EnderDragon.flyTowards(target: Vec3, speed: Double) {
     deltaMovement = target.subtract(position()).normalize().scale(speed * ModConfig.current.dragon.speedMultiplier)
 }
 
 fun EnderDragon.turnTowards(target: Vec3, maxStep: Float) {
-    val dx = target.x - x
-    val dz = target.z - z
-    val targetYaw = 180.0F - (atan2(dx, dz) * Mth.RAD_TO_DEG).toFloat()
+    yRot = Mth.approachDegrees(yRot, yawTowards(target), maxStep)
+}
 
-    yRot = Mth.approachDegrees(yRot, targetYaw, maxStep)
+fun EnderDragon.isFacing(target: Vec3, tolerance: Float): Boolean =
+    Mth.degreesDifferenceAbs(yRot, yawTowards(target)) <= tolerance
+
+private fun EnderDragon.yawTowards(target: Vec3): Float =
+    180.0F - (atan2(target.x - x, target.z - z) * Mth.RAD_TO_DEG).toFloat()
+
+fun EnderDragon.visibleMouthPosition(): Vec3 {
+    val bodyYaw = visibleYaw(7)
+    val neckYaw = visibleYaw(6)
+
+    var mouth = position().add(forward(bodyYaw).scale(NECK_START))
+
+    for (segment in 0 until NECK_SEGMENTS) {
+        val bend = Mth.wrapDegrees(visibleYaw(NECK_SEGMENTS - segment) - neckYaw) * NECK_BEND
+        mouth = mouth.add(forward(bodyYaw + bend).scale(NECK_SEGMENT_LENGTH))
+    }
+
+    val headTurn = Mth.wrapDegrees(visibleYaw(0) - neckYaw)
+    mouth = mouth.add(forward(bodyYaw + headTurn).scale(HEAD_LENGTH))
+
+    return Vec3(mouth.x, head.getY(0.5), mouth.z)
+}
+
+private fun EnderDragon.visibleYaw(ticksAgo: Int): Float = flightHistory.get(ticksAgo + CLIENT_DELAY).yRot()
+
+private fun forward(yaw: Float): Vec3 {
+    val radians = Math.toRadians(yaw.toDouble())
+    return Vec3(sin(radians), 0.0, -cos(radians))
 }
 
 fun EnderDragon.keepChunksTicking() {

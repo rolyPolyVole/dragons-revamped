@@ -1,12 +1,13 @@
 package dev.rolypolyvole.dragonsrevamped.dragon.attacks
 
-import dev.rolypolyvole.dragonsrevamped.config.ModConfig
 import dev.rolypolyvole.dragonsrevamped.dragon.entities.ExplosiveDragonFireball
 import dev.rolypolyvole.dragonsrevamped.util.arenaCenter
 import dev.rolypolyvole.dragonsrevamped.util.flyTowards
+import dev.rolypolyvole.dragonsrevamped.util.isFacing
 import dev.rolypolyvole.dragonsrevamped.util.turnTowards
 import dev.rolypolyvole.dragonsrevamped.util.broadcastSound
 import dev.rolypolyvole.dragonsrevamped.util.nearbyPlayers
+import dev.rolypolyvole.dragonsrevamped.util.visibleMouthPosition
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.particles.PowerParticleOption
 import net.minecraft.server.level.ServerPlayer
@@ -33,17 +34,19 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         }
     }
 
+    private enum class Stage {
+        WAIT, TURN, SETTLE, SPRAY
+    }
+
     private lateinit var outpost: Vec3
     private var reachedOutpost = false
 
     private var roarTicks = 0
-    private var ticks = 0
 
-    private val minTargets = ceil(sqrt(ModConfig.current.fighters.toDouble()))
-    private var ticksUntilChangeTarget = 0
+    private var stage = Stage.WAIT
+    private var stageTicks = 0
+
     private var target: ServerPlayer? = null
-
-    private var targeted = 0
     private var shouldEnd: Boolean = false
 
     override fun tick() {
@@ -53,48 +56,14 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
         if (!reachedOutpost) return
 
-        if (ticks == 0) {
-            hover()
-            dragon.broadcastSound(SoundEvents.ENDER_DRAGON_GROWL, pitch = 0.8F + random * 0.3F)
-        }
-
+        stageTicks++
         spawnMouthBreathParticles()
 
-        if (ticks++ < 40) return
-
-        if (ticks > 15 * 20) {
-            shouldEnd = true
-            return
-        }
-
-        if (ticksUntilChangeTarget > 0) {
-            ticksUntilChangeTarget--
-        } else {
-            if (targeted > minTargets && random < (targeted / (targeted + 3.0))) {
-                shouldEnd = true
-                return
-            }
-
-            target = dragon.nearbyPlayers()
-                .filter { !it.isCreative && !it.isSpectator && it.isAlive }
-                .filter { it.position().distanceToSqr(dragon.position()) < 22500.0 }
-                .filter { dragon.hasLineOfSight(it) }
-                .randomOrNull() ?: run { shouldEnd = true; return }
-
-            ticksUntilChangeTarget = (45..65).random()
-            targeted++
-        }
-
-        val target = this.target
-        if (target == null || target.hasDisconnected() || !dragon.hasLineOfSight(target)) {
-            ticksUntilChangeTarget = 0
-            return
-        }
-
-        dragon.turnTowards(target.position(), 9.0F)
-
-        if (ticks % 20 == 0) {
-            shootFireballAt(target.position())
+        when (stage) {
+            Stage.WAIT -> tickWait()
+            Stage.TURN -> tickTurn()
+            Stage.SETTLE -> tickSettle()
+            Stage.SPRAY -> tickSpray()
         }
     }
 
@@ -128,6 +97,75 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     override fun shouldEnd(): Boolean = shouldEnd
 
+    private fun tickWait() {
+        if (stageTicks == 1) {
+            hover()
+            dragon.broadcastSound(SoundEvents.ENDER_DRAGON_GROWL, pitch = 0.8F + random * 0.3F)
+        }
+
+        if (stageTicks >= WAIT_TICKS) {
+            target = findTarget()
+            enterStage(Stage.TURN)
+        }
+    }
+
+    private fun tickTurn() {
+        val target = aimAtTarget() ?: return
+
+        if (dragon.isFacing(target.position(), FACING_TOLERANCE) || stageTicks >= MAX_TURN_TICKS) {
+            enterStage(Stage.SETTLE)
+        }
+    }
+
+    private fun tickSettle() {
+        aimAtTarget() ?: return
+
+        if (stageTicks >= SETTLE_TICKS) {
+            enterStage(Stage.SPRAY)
+        }
+    }
+
+    private fun tickSpray() {
+        val target = aimAtTarget() ?: return
+
+        if (stageTicks % AIMED_INTERVAL == 0) {
+            shootFireballAt(target.position())
+        }
+
+        if (stageTicks % STRAY_INTERVAL == 0) {
+            shootFireballAt(strayPosition(target.position()))
+        }
+
+        if (stageTicks >= SPRAY_TICKS) {
+            shouldEnd = true
+        }
+    }
+
+    private fun enterStage(next: Stage) {
+        stage = next
+        stageTicks = 0
+    }
+
+    private fun aimAtTarget(): ServerPlayer? {
+        val current = target?.takeIf { it.isAlive }
+
+        if (current == null) {
+            shouldEnd = true
+            return null
+        }
+
+        dragon.turnTowards(current.position(), TURN_SPEED)
+        return current
+    }
+
+    private fun findTarget(): ServerPlayer? {
+        return dragon.nearbyPlayers()
+            .filter { !it.isCreative && !it.isSpectator && it.isAlive }
+            .filter { it.position().distanceToSqr(dragon.position()) < 22500.0 }
+            .filter { dragon.hasLineOfSight(it) }
+            .randomOrNull()
+    }
+
     private fun getOutpostLocation(): Vec3 {
         return dragon.arenaCenter(14.0 + random * 35.0).add(
             random * 100.0 - 50.0,
@@ -137,7 +175,7 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     }
 
     private fun spawnMouthBreathParticles() {
-        val mouth = Vec3(dragon.head.x, dragon.head.getY(0.5), dragon.head.z)
+        val mouth = dragon.visibleMouthPosition()
 
         val radius = 0.7
 
@@ -158,6 +196,12 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         }
     }
 
+    private fun strayPosition(center: Vec3): Vec3 = center.add(
+        dragon.random.nextGaussian() * SPREAD,
+        0.0,
+        dragon.random.nextGaussian() * SPREAD
+    )
+
     private fun shootFireballAt(targetPos: Vec3) {
         val facing = targetPos.subtract(dragon.position()).normalize()
         val mouthOffset = facing.multiply(1.0, 0.0, 1.0).normalize().scale(6.5)
@@ -170,5 +214,17 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         fireball.snapTo(mouth.x, mouth.y, mouth.z, 0.0f, 0.0f)
         fireball.deltaMovement = velocity.scale(2.5)
         level.addFreshEntity(fireball)
+    }
+
+    private companion object {
+        const val WAIT_TICKS = 40
+        const val MAX_TURN_TICKS = 80
+        const val SETTLE_TICKS = 10
+        const val SPRAY_TICKS = 110
+        const val AIMED_INTERVAL = 20
+        const val STRAY_INTERVAL = 4
+        const val SPREAD = 4.0
+        const val TURN_SPEED = 4.0F
+        const val FACING_TOLERANCE = 5.0F
     }
 }

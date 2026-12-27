@@ -37,7 +37,7 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
             PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F),
             true, true,
             x, y + 0.5, z,
-            10, 0.1, 0.1, 0.1, 0.0
+            3, 0.1, 0.1, 0.1, 0.0
         )
     }
 

@@ -94,6 +94,7 @@ class ChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     }
 
     override fun getLaunchDirection(): Vec3? = direction?.multiply(1.0, 0.0, 1.0)?.normalize()
+    override fun getLaunchLimit(): Double = 2.1
 
     override fun shouldEnd(): Boolean {
         if (shouldEnd || ticks > 200) return true

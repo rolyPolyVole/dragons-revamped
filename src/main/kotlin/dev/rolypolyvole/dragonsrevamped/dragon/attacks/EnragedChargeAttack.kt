@@ -87,7 +87,7 @@ class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     override fun getLaunchDirection(): Vec3? = currentCharge?.getLaunchDirection()
     override fun getLaunchMultiplier(): Double = 2.0
-    override fun getLaunchLimitMultiplier(): Double = 1.45
+    override fun getLaunchLimit(): Double = 3.5
 
     override fun shouldEnd(): Boolean = shouldEnd
 }

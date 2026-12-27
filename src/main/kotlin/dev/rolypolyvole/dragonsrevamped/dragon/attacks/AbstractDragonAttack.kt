@@ -6,6 +6,8 @@ import net.minecraft.world.entity.boss.enderdragon.phases.*
 import net.minecraft.world.phys.Vec3
 import kotlin.reflect.KClass
 
+const val DEFAULT_LAUNCH_LIMIT = 4.5
+
 abstract class AbstractDragonAttack(protected val dragon: EnderDragon) {
     private val phaseManager = dragon.phaseManager
 
@@ -30,7 +32,7 @@ abstract class AbstractDragonAttack(protected val dragon: EnderDragon) {
 
     open fun getLaunchDirection(): Vec3? = null
     open fun getLaunchMultiplier(): Double = 1.0
-    open fun getLaunchLimitMultiplier(): Double = 1.0
+    open fun getLaunchLimit(): Double = DEFAULT_LAUNCH_LIMIT
 
     open fun allowsRoaring(): Boolean = true
     open fun allowsReturnToCenter(): Boolean = true

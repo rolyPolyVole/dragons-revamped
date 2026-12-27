@@ -62,8 +62,6 @@ import java.util.Set;
 public abstract class EnderDragonMixin extends Mob implements Enemy {
 
     @Unique
-    private static final double MAX_LAUNCH_SPEED = 4.5;
-    @Unique
     private static final double MAX_LAUNCH_LIFT = 1.4;
 
     @Shadow
@@ -220,7 +218,13 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
                 double strength = 4.0 * knockback * attackManager.getLaunchMultiplier() / distanceSqr;
 
                 Vec3 push = new Vec3(dx * strength, 0.2 * knockback, dz * strength);
-                launch(entity, launchDirection == null ? push : turnForward(push, launchDirection));
+
+                if (launchDirection == null) {
+                    launch(entity, push);
+                } else {
+                    launch(entity, turnForward(push, launchDirection));
+                    entity.syncVelocity = true;
+                }
 
                 boolean isSitting = phaseManager.getCurrentPhase().isSitting();
                 boolean onCooldown = livingEntity.getLastHurtByMobTimestamp() >= entity.tickCount - 2;
@@ -249,7 +253,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
 
         Vec3 after = entity.getDeltaMovement();
         double speed = after.horizontalDistance();
-        double maxSpeed = Math.max(before.horizontalDistance(), MAX_LAUNCH_SPEED * attackManager.getLaunchLimitMultiplier());
+        double maxSpeed = Math.max(before.horizontalDistance(), attackManager.getLaunchLimit());
         double maxLift = Math.max(before.y, MAX_LAUNCH_LIFT);
         double scale = speed > maxSpeed ? maxSpeed / speed : 1.0;
 

@@ -7,9 +7,6 @@ import net.minecraft.core.particles.PowerParticleOption
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
-import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.effect.MobEffects
-import net.minecraft.world.entity.AreaEffectCloud
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.projectile.Projectile
@@ -55,7 +52,6 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
         val pos = hitResult.location
 
         createExplosion(serverLevel, pos)
-        spawnEffectCloud(serverLevel, pos)
 
         discard()
     }
@@ -97,18 +93,5 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
         }
 
         return blocks
-    }
-
-    private fun spawnEffectCloud(level: ServerLevel, pos: Vec3) {
-        AreaEffectCloud(level, pos.x, pos.y, pos.z).let {
-            it.owner = dragon
-            it.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0f))
-            it.radius = 3.0f
-            it.duration = 600
-            it.radiusPerTick = (7.0f - it.radius) / it.duration
-            it.setPotionDurationScale(0.25F)
-            it.addEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1))
-            level.addFreshEntity(it)
-        }
     }
 }

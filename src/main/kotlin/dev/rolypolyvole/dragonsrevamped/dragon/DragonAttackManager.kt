@@ -20,7 +20,7 @@ class DragonAttackManager(private val dragon: EnderDragon) {
         List(12) { ChargeAttack.ChargeAttackType },
         List(5) { FireballAttack.FireballAttackType },
         List(3) { LightningAttack.LightningAttackType },
-        List(4) { BreathAttack.LowDiveAttackType },
+        List(5) { BreathAttack.LowDiveAttackType },
         List((fighters / 2).coerceIn(1, 2)) { EnragedChargeAttack.EnragedChargeAttackType }
     ).flatten()
 

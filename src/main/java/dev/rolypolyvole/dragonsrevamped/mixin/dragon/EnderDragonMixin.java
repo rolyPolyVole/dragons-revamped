@@ -208,9 +208,9 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
                 double dx = entity.getX() - centerX;
                 double dz = entity.getZ() - centerZ;
                 double distanceSqr = Math.max(dx * dx + dz * dz, 0.1);
-                double yVelocity = 0.2F;
+                double yVelocity = 0.16;
 
-                entity.push(dx / distanceSqr * 4.0, yVelocity, dz / distanceSqr * 4.0);
+                entity.push(dx / distanceSqr * 3.2, yVelocity, dz / distanceSqr * 3.2);
 
                 boolean isSitting = phaseManager.getCurrentPhase().isSitting();
                 boolean onCooldown = livingEntity.getLastHurtByMobTimestamp() >= entity.tickCount - 2;

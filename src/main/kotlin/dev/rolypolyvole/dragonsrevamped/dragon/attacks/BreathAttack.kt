@@ -24,7 +24,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     object LowDiveAttackType : DragonAttackType {
         override fun canStart(dragon: EnderDragon, recentAttacks: List<AbstractDragonAttack>): Boolean {
-            return super.canStart(dragon, recentAttacks) && recentAttacks.firstOrNull() !is BreathAttack && groundedTargets(dragon).isNotEmpty()
+            return super.canStart(dragon, recentAttacks) && groundedTargets(dragon).isNotEmpty()
         }
 
         override fun create(dragon: EnderDragon): AbstractDragonAttack {

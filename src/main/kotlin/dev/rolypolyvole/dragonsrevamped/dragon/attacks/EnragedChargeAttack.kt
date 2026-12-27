@@ -8,8 +8,8 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     object EnragedChargeAttackType : DragonAttackType {
-        override fun canStart(dragon: EnderDragon, lastAttack: AbstractDragonAttack?): Boolean {
-            return super.canStart(dragon, lastAttack) && lastAttack !is EnragedChargeAttack
+        override fun canStart(dragon: EnderDragon, recentAttacks: List<AbstractDragonAttack>): Boolean {
+            return super.canStart(dragon, recentAttacks) && recentAttacks.firstOrNull() !is EnragedChargeAttack
         }
 
         override fun create(dragon: EnderDragon): AbstractDragonAttack {

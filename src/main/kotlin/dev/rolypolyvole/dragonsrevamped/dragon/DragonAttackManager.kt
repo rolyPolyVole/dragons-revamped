@@ -25,7 +25,7 @@ class DragonAttackManager(private val dragon: EnderDragon) {
     ).flatten()
 
     private var currentAttack: AbstractDragonAttack? = null
-    private var lastAttack: AbstractDragonAttack? = null
+    private val recentAttacks = ArrayDeque<AbstractDragonAttack>()
 
     private var ticksUntilNextAttack = 300
     private var ticksUntilRoar = nextRoarDelay()
@@ -62,7 +62,7 @@ class DragonAttackManager(private val dragon: EnderDragon) {
         }
 
         val picked = attacks
-            .filter { it.canStart(dragon, lastAttack) }
+            .filter { it.canStart(dragon, recentAttacks) }
             .randomOrNull()?.create(dragon)
 
         if (picked != null && picked.start()) {
@@ -84,7 +84,9 @@ class DragonAttackManager(private val dragon: EnderDragon) {
     private fun finishAttack(attack: AbstractDragonAttack) {
         attack.end()
 
-        lastAttack = attack
+        recentAttacks.addFirst(attack)
+        if (recentAttacks.size > RECENT_ATTACKS) recentAttacks.removeLast()
+
         currentAttack = null
         ticksUntilNextAttack = ((160..240).random() / sqrt(fighters.toDouble())).toInt().coerceAtLeast(MIN_ATTACK_GAP)
     }
@@ -134,5 +136,6 @@ class DragonAttackManager(private val dragon: EnderDragon) {
         const val RETURN_SPEED = 1.8
         const val RETURNED_DISTANCE = 40.0
         const val MIN_ATTACK_GAP = 100
+        const val RECENT_ATTACKS = 2
     }
 }

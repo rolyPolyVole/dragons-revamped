@@ -38,7 +38,7 @@ abstract class AbstractDragonAttack(protected val dragon: EnderDragon) {
 }
 
 interface DragonAttackType {
-    fun canStart(dragon: EnderDragon, lastAttack: AbstractDragonAttack?): Boolean {
+    fun canStart(dragon: EnderDragon, recentAttacks: List<AbstractDragonAttack>): Boolean {
         return validPhases().any { it.isInstance(dragon.phaseManager.currentPhase) }
     }
 

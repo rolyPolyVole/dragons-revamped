@@ -28,7 +28,7 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             super.validPhases() + DragonChargePlayerPhase::class
 
         override fun canStart(dragon: EnderDragon, recentAttacks: List<AbstractDragonAttack>): Boolean {
-            return super.canStart(dragon, recentAttacks) && recentAttacks.firstOrNull() !is LightningAttack
+            return super.canStart(dragon, recentAttacks) && recentAttacks.none { it is LightningAttack }
         }
 
         override fun create(dragon: EnderDragon): AbstractDragonAttack {

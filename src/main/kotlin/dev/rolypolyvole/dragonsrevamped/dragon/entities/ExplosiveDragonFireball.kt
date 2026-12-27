@@ -7,15 +7,19 @@ import net.minecraft.core.particles.PowerParticleOption
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball
+import net.minecraft.world.level.Explosion
+import net.minecraft.world.level.ExplosionDamageCalculator
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import kotlin.math.sqrt
 
 class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3) : DragonFireball(level, owner, direction) {
 
@@ -49,20 +53,22 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
         }
 
         val serverLevel = level() as ServerLevel
-        val pos = hitResult.location
+        val pos = hitResult.location.subtract(deltaMovement.normalize().scale(SURFACE_OFFSET))
 
-        createExplosion(serverLevel, pos)
+        val directHit = (hitResult as? EntityHitResult)?.entity
+
+        createExplosion(serverLevel, pos, directHit)
 
         discard()
     }
 
-    private fun createExplosion(level: ServerLevel, pos: Vec3) {
+    private fun createExplosion(level: ServerLevel, pos: Vec3, directHit: Entity?) {
         val blocks = captureBlocks(level, pos)
 
         level.explode(
             this,
             damageSources().explosion(this, dragon),
-            null,
+            FireballDamage(directHit),
             pos.x, pos.y, pos.z,
             2.2F,
             false,
@@ -93,5 +99,23 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
         }
 
         return blocks
+    }
+
+    private class FireballDamage(private val directHit: Entity?) : ExplosionDamageCalculator() {
+        override fun getEntityDamageAmount(explosion: Explosion, entity: Entity, exposure: Float): Float {
+            if (entity === directHit) return MAX_DAMAGE.toFloat()
+
+            val distance = sqrt(entity.boundingBox.distanceToSqr(explosion.center()))
+            val reach = explosion.radius() * 2.0
+            val falloff = Mth.clampedLerp(distance / reach, 1.0, EDGE_DAMAGE)
+
+            return (MAX_DAMAGE * falloff * exposure).toFloat()
+        }
+    }
+
+    private companion object {
+        const val MAX_DAMAGE = 28.0
+        const val EDGE_DAMAGE = 0.4
+        const val SURFACE_OFFSET = 0.2
     }
 }

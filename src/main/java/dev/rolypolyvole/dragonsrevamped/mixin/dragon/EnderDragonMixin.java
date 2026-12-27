@@ -44,6 +44,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -59,6 +60,11 @@ import java.util.Set;
 @Mixin(EnderDragon.class)
 @SuppressWarnings("DataFlowIssue")
 public abstract class EnderDragonMixin extends Mob implements Enemy {
+
+    @Unique
+    private static final double MAX_LAUNCH_SPEED = 4.5;
+    @Unique
+    private static final double MAX_LAUNCH_LIFT = 1.4;
 
     @Shadow
     private EnderDragonFight dragonFight;
@@ -211,7 +217,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
                 double distanceSqr = Math.max(dx * dx + dz * dz, 0.1);
                 double horizontal = 4.0 * knockback / distanceSqr;
 
-                entity.push(dx * horizontal, 0.2 * knockback, dz * horizontal);
+                launch(entity, dx * horizontal, 0.2 * knockback, dz * horizontal);
 
                 boolean isSitting = phaseManager.getCurrentPhase().isSitting();
                 boolean onCooldown = livingEntity.getLastHurtByMobTimestamp() >= entity.tickCount - 2;
@@ -225,6 +231,20 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
         }
 
         info.cancel();
+    }
+
+    @Unique
+    private void launch(Entity entity, double x, double y, double z) {
+        Vec3 before = entity.getDeltaMovement();
+        entity.push(x, y, z);
+
+        Vec3 after = entity.getDeltaMovement();
+        double speed = after.horizontalDistance();
+        double maxSpeed = Math.max(before.horizontalDistance(), MAX_LAUNCH_SPEED);
+        double maxLift = Math.max(before.y, MAX_LAUNCH_LIFT);
+        double scale = speed > maxSpeed ? maxSpeed / speed : 1.0;
+
+        entity.setDeltaMovement(after.x * scale, Math.min(after.y, maxLift), after.z * scale);
     }
 
     @Inject(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/boss/enderdragon/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("HEAD"), cancellable = true)

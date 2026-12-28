@@ -192,7 +192,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity) {
                 DamageSource damageSource = DragonDamageTypes.dragonBodyHit(level, self());
-                entity.hurtServer(level, damageSource, damage);
+                if (entity.hurtServer(level, damageSource, damage)) attackManager.onHit(entity);
                 EnchantmentHelper.doPostAttackEffects(level, entity, damageSource);
             }
         }
@@ -231,7 +231,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
 
                 if (!isSitting && !onCooldown) {
                     DamageSource damageSource = DragonDamageTypes.dragonBodyHit(serverLevel, self());
-                    entity.hurtServer(serverLevel, damageSource, damage);
+                    if (entity.hurtServer(serverLevel, damageSource, damage)) attackManager.onHit(entity);
                     EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
                 }
             }

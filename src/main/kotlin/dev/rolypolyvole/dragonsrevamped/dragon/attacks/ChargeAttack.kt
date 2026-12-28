@@ -8,6 +8,7 @@ import dev.rolypolyvole.dragonsrevamped.util.xz
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
@@ -26,6 +27,7 @@ class ChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     private var targetLocation: Vec3? = null
     private var direction: Vec3? = null
 
+    private var hasHitTarget = false
     private var resurfacing = false
     private var shouldEnd = false
 
@@ -57,7 +59,7 @@ class ChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             direction = targetLocation!!.subtract(dragon.position()).normalize()
         }
 
-        if (!resurfacing && ticks > 20 && ticks % 5 == 0 && target.isAlive) {
+        if (!resurfacing && !hasHitTarget && ticks > 20 && ticks % 5 == 0 && target.isAlive) {
             val newTarget = getTargetLocation()
 
             if (newTarget.distanceToSqr(targetLocation!!) < 100.0) {
@@ -87,6 +89,10 @@ class ChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
         val speed = (if (resurfacing) 1.2 else 1.8 * ModConfig.current.dragon.diveSpeedMultiplier) * chargeSpeedMultiplier
         dragon.flyTowards(targetLocation ?: return, speed)
+    }
+
+    override fun onHit(entity: Entity) {
+        if (entity == target) hasHitTarget = true
     }
 
     override fun getTurnSpeedMultiplier(): Float {

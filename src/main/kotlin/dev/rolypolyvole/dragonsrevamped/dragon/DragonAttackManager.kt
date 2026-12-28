@@ -9,6 +9,7 @@ import dev.rolypolyvole.dragonsrevamped.util.isBelowArena
 import dev.rolypolyvole.dragonsrevamped.util.isOutsideArena
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase
 import net.minecraft.world.phys.Vec3
@@ -83,6 +84,10 @@ class DragonAttackManager(private val dragon: EnderDragon) {
         }
 
         currentAttack?.beforeMove()
+    }
+
+    fun onHit(entity: Entity) {
+        currentAttack?.onHit(entity)
     }
 
     private fun finishAttack(attack: AbstractDragonAttack) {

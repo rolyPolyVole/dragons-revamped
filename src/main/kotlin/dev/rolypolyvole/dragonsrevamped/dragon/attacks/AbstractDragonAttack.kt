@@ -1,6 +1,7 @@
 package dev.rolypolyvole.dragonsrevamped.dragon.attacks
 
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.enderdragon.phases.*
 import net.minecraft.world.phys.Vec3
@@ -26,6 +27,7 @@ abstract class AbstractDragonAttack(protected val dragon: EnderDragon) {
 
     abstract fun tick()
     open fun beforeMove() {}
+    open fun onHit(entity: Entity) {}
 
     open fun getSpeedMultiplier(): Float = 1.0f
     open fun getTurnSpeedMultiplier(): Float = 1.0f

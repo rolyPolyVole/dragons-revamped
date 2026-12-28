@@ -3,6 +3,7 @@ package dev.rolypolyvole.dragonsrevamped.dragon.attacks
 import dev.rolypolyvole.dragonsrevamped.config.ModConfig
 import dev.rolypolyvole.dragonsrevamped.util.broadcastSound
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.phys.Vec3
 
@@ -75,6 +76,10 @@ class EnragedChargeAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     override fun beforeMove() {
         currentCharge?.beforeMove()
+    }
+
+    override fun onHit(entity: Entity) {
+        currentCharge?.onHit(entity)
     }
 
     override fun end() {

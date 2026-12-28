@@ -6,7 +6,9 @@ import dev.rolypolyvole.dragonsrevamped.util.ExplosionAnimation
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.particles.PowerParticleOption
+import net.minecraft.network.protocol.game.ClientboundProjectilePowerPacket
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
@@ -27,11 +29,15 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
 
     private val dragon = owner
 
-    init {
-        accelerationPower = 0.0
+    fun launch(velocity: Vec3) {
+        deltaMovement = velocity
+        accelerationPower = velocity.length() * (1.0 / inertia - 1.0)
     }
 
-    override fun getInertia(): Float = 1.0f
+    override fun startSeenByPlayer(player: ServerPlayer) {
+        super.startSeenByPlayer(player)
+        player.connection.send(ClientboundProjectilePowerPacket(id, accelerationPower))
+    }
 
     override fun shouldBeSaved(): Boolean = false
 

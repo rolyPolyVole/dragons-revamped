@@ -212,7 +212,7 @@ class FireballAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
         val fireball = ExplosiveDragonFireball(level, dragon, velocity)
         fireball.snapTo(mouth.x, mouth.y, mouth.z, 0.0f, 0.0f)
-        fireball.deltaMovement = velocity.scale(2.5)
+        fireball.launch(velocity.scale(2.5))
         level.addFreshEntity(fireball)
     }
 

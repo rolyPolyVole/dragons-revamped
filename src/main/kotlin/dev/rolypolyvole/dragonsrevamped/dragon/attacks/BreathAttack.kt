@@ -159,9 +159,9 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         AreaEffectCloud(level, mouth.x, groundY.toDouble(), mouth.z).apply {
             owner = dragon
             setCustomParticle(breath)
-            radius = 6.0F
+            radius = 4.5F
             duration = 240
-            radiusPerTick = (8.0F - radius) / duration
+            radiusPerTick = (6.0F - radius) / duration
             setPotionDurationScale(0.25F)
             addEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1))
             level.addFreshEntity(this)
@@ -193,7 +193,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         const val FALL_SPEED = 0.55
         const val FALL_SPEED_VARIATION = 0.35
 
-        const val CLOUD_SPACING = 8.0
+        const val CLOUD_SPACING = 4.0
         const val CLOUD_DELAY = 12
     }
 }

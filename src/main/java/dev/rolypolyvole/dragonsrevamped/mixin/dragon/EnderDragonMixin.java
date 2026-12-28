@@ -203,7 +203,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
     @Inject(method = "knockBack", at = @At("HEAD"), cancellable = true)
     private void wingAttack(ServerLevel serverLevel, List<Entity> entities, CallbackInfo info) {
         float damage = ModConfig.getCurrent().getDamage().getWingContact().forDifficulty(serverLevel.getDifficulty());
-        double knockback = ModConfig.getCurrent().getDamage().getWingKnockback();
+        double knockback = ModConfig.getCurrent().getDamage().getKnockbackMultiplier();
 
         double centerX = (body.getBoundingBox().minX + body.getBoundingBox().maxX) / 2.0;
         double centerZ = (body.getBoundingBox().minZ + body.getBoundingBox().maxZ) / 2.0;

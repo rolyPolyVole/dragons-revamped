@@ -198,7 +198,7 @@ The config is generated at `config/dragons-revamped.json` and reloaded whenever 
         // 1.0 is vanilla behaviour, 0.0 fully ignores protection enchantment
         "protectionEffectiveness": 0.5,
         // Dragon knockback multiplier
-        "wingKnockback": 0.8
+        "knockbackMultiplier": 0.8
     },
 
     "misc": {

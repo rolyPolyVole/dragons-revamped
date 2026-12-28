@@ -247,6 +247,11 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
     }
 
     @Unique
+    private boolean isPerched() {
+        return phaseManager.getCurrentPhase().isSitting() && phaseManager.getCurrentPhase().getPhase() != EnderDragonPhase.HOVERING;
+    }
+
+    @Unique
     private void launch(Entity entity, Vec3 push) {
         Vec3 before = entity.getDeltaMovement();
         entity.push(push.x, push.y, push.z);
@@ -254,7 +259,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
         Vec3 after = entity.getDeltaMovement();
         double speed = after.horizontalDistance();
         double maxSpeed = Math.max(before.horizontalDistance(), attackManager.getLaunchLimit());
-        double maxLift = Math.max(before.y, MAX_LAUNCH_LIFT);
+        double maxLift = isPerched() ? Double.MAX_VALUE : Math.max(before.y, MAX_LAUNCH_LIFT);
         double scale = speed > maxSpeed ? maxSpeed / speed : 1.0;
 
         entity.setDeltaMovement(after.x * scale, Math.min(after.y, maxLift), after.z * scale);
@@ -322,7 +327,7 @@ public abstract class EnderDragonMixin extends Mob implements Enemy {
 
     @ModifyExpressionValue(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/boss/enderdragon/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/boss/enderdragon/phases/DragonPhaseInstance;isSitting()Z"))
     private boolean onlyTakeOffFromPerch(boolean sitting) {
-        return sitting && phaseManager.getCurrentPhase().getPhase() != EnderDragonPhase.HOVERING;
+        return sitting && isPerched();
     }
 
     @ModifyConstant(method = "checkCrystals()V", constant = @Constant(floatValue = 1.0F))

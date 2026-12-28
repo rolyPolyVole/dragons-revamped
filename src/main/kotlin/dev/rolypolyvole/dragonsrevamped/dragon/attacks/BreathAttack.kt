@@ -52,6 +52,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     private var stage = Stage.DIVE
     private var stageTicks = 0
+    private var breathTicks = 0
     private var target: ServerPlayer? = null
     private var destination = Vec3.ZERO
     private var shouldEnd = false
@@ -95,7 +96,11 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     override fun allowsRoaring(): Boolean = stage != Stage.LINGER
 
     private fun tickDive() {
-        if (dragon.position().distanceTo(destination) < ARRIVAL_DISTANCE || stageTicks > MAX_DIVE_TICKS) {
+        val distance = dragon.position().distanceTo(destination)
+
+        if (distance < BREATH_START_DISTANCE || breathTicks > 0) breathe()
+
+        if (distance < ARRIVAL_DISTANCE || stageTicks > MAX_DIVE_TICKS) {
             stage = Stage.LINGER
             stageTicks = 0
             restoreNormalPhase()
@@ -112,9 +117,14 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             return
         }
 
+        breathe()
+    }
+
+    private fun breathe() {
+        breathTicks++
         pourBreath()
 
-        if (stageTicks >= CLOUD_DELAY) {
+        if (breathTicks >= CLOUD_DELAY) {
             spawnBreathCloud()
         }
     }
@@ -127,7 +137,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     private fun pourBreath() {
         val mouth = mouthPosition()
 
-        if (stageTicks == 1) {
+        if (breathTicks == 1) {
             level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 4.0F, 0.6F + random * 0.2F)
             dragon.broadcastSound(SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.7F)
         }
@@ -181,6 +191,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         const val DIVE_SPEED = 1.3
         const val HOVER_HEIGHT = 5.0
         const val ARRIVAL_DISTANCE = 4.0
+        const val BREATH_START_DISTANCE = 20.0
         const val MAX_DIVE_TICKS = 200
         const val LINGER_TICKS = 100
         const val LINGER_SPEED = 0.5F

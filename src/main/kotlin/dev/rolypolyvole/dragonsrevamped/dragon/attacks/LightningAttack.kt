@@ -8,8 +8,12 @@ import dev.rolypolyvole.dragonsrevamped.util.flyTowards
 import dev.rolypolyvole.dragonsrevamped.util.broadcastSound
 import dev.rolypolyvole.dragonsrevamped.util.nearbyPlayers
 import dev.rolypolyvole.dragonsrevamped.util.sendSound
+import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
+import net.minecraft.util.Mth
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.LivingEntity
@@ -25,7 +29,15 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     private companion object {
         const val STRIKE_INTERVAL = 30
+        const val WARNING_TICKS = 70
+        const val SONIC_CHARGE_TICKS = 34
         const val ENDERMEN_STRUCK = 5
+
+        val STORM_SOUNDS = listOf(
+            SoundEvents.LIGHTNING_BOLT_THUNDER,
+            SoundEvents.LIGHTNING_BOLT_IMPACT,
+            SoundEvents.TRIDENT_THUNDER.value()
+        )
     }
 
     object LightningAttackType : DragonAttackType {
@@ -47,10 +59,12 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     private var ticks = 0
     private var elapsedTicks = 0
     private var shouldEnd: Boolean = false
+    private var lastStormSound: SoundEvent? = null
 
     override fun tick() {
-        if (elapsedTicks++ % STRIKE_INTERVAL == 0) {
+        if (!reachedOutpost && elapsedTicks++ % STRIKE_INTERVAL == 0) {
             strikeDragon()
+            playStormSound()
         }
 
         if (!reachedOutpost) return
@@ -60,14 +74,17 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             dragon.broadcastSound(SoundEvents.ENDER_DRAGON_GROWL, pitch = 0.8F + random * 0.3F)
         }
 
-        dragon.nearbyPlayers().filter(::isPlayerExposed).forEach {
-            it.sendSound(SoundEvents.FLINTANDSTEEL_USE, pitch = 2.0F)
+        if (ticks == WARNING_TICKS - SONIC_CHARGE_TICKS) {
+            dragon.broadcastSound(SoundEvents.WARDEN_SONIC_CHARGE)
         }
 
-        if (ticks < 50) return
+        dragon.nearbyPlayers().filter(::isPlayerExposed).forEach(::warnPlayer)
+
+        if (ticks < WARNING_TICKS) return
 
         strikeDragon()
         dragon.broadcastSound(SoundEvents.LIGHTNING_BOLT_THUNDER, pitch = 0.8F + random * 0.3F)
+        dragon.broadcastSound(SoundEvents.TRIDENT_THUNDER.value(), pitch = 1.0F + random * 0.2F)
 
         dragon.nearbyPlayers()
             .filter(::isPlayerExposed)
@@ -127,6 +144,18 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         return entity.blockY >= roofY
     }
 
+    private fun warnPlayer(player: ServerPlayer) {
+        val progress = ticks.toFloat() / WARNING_TICKS
+        val interval = Mth.lerpInt(progress, 4, 1)
+
+        if (ticks % interval == 0) {
+            player.sendSound(SoundEvents.FLINTANDSTEEL_USE, pitch = Mth.lerp(progress, 1.2F, 2.0F))
+        }
+
+        val sparks = Mth.lerpInt(progress, 3, 8)
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.x, player.y + 1.0, player.z, sparks, 0.5, 0.8, 0.5, 0.1)
+    }
+
     private fun strikePlayer(player: Player) {
         spawnBolt(player.position())
         damage(player)
@@ -152,7 +181,14 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
         entity.hurtServer(level, source, damage)
     }
 
-    private fun strikeDragon() = spawnBolt(dragon.position())
+    private fun strikeDragon() = spawnBolt(dragon.position(), silent = true)
+
+    private fun playStormSound() {
+        val sound = STORM_SOUNDS.filter { it != lastStormSound }.random()
+        lastStormSound = sound
+
+        dragon.broadcastSound(sound, volume = 0.7F, pitch = 0.5F + random * 0.4F)
+    }
 
     private fun spawnBolt(position: Vec3, silent: Boolean = false) {
         EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.MOB_SUMMONED)?.let {

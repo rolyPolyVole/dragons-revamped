@@ -116,6 +116,7 @@ publishMods {
         projectId.set("DA7j60om")
         accessToken.set(providers.gradleProperty("modrinth_token"))
         displayName.set("Dragons Revamped ${project.version.toString().substringBefore("+")}")
+        projectDescription.set(providers.fileContents(layout.projectDirectory.file("README.md")).asText)
         minecraftVersions.addAll(supportedMinecraftVersions)
         requires("fabric-api")
         requires("fabric-language-kotlin")

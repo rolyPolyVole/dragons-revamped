@@ -51,6 +51,8 @@ class ExplosiveDragonFireball(level: Level, owner: LivingEntity, direction: Vec3
             x, y + 0.5, z,
             3, 0.1, 0.1, 0.1, 0.0
         )
+
+        if (!serverLevel.isPositionEntityTicking(blockPosition())) discard()
     }
 
     override fun onHit(hitResult: HitResult) {

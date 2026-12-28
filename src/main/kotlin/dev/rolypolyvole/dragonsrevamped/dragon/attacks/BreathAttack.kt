@@ -160,7 +160,7 @@ class BreathAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             owner = dragon
             setCustomParticle(breath)
             radius = 6.0F
-            duration = 120
+            duration = 240
             radiusPerTick = (8.0F - radius) / duration
             setPotionDurationScale(0.25F)
             addEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1))

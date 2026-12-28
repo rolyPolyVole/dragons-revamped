@@ -2,16 +2,20 @@ package dev.rolypolyvole.dragonsrevamped.dragon.attacks
 
 import dev.rolypolyvole.dragonsrevamped.config.ModConfig
 import dev.rolypolyvole.dragonsrevamped.data.DragonDamageTypes
+import dev.rolypolyvole.dragonsrevamped.util.arenaBounds
 import dev.rolypolyvole.dragonsrevamped.util.arenaCenter
 import dev.rolypolyvole.dragonsrevamped.util.flyTowards
 import dev.rolypolyvole.dragonsrevamped.util.broadcastSound
 import dev.rolypolyvole.dragonsrevamped.util.nearbyPlayers
 import dev.rolypolyvole.dragonsrevamped.util.sendSound
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.entity.boss.enderdragon.phases.*
+import net.minecraft.world.entity.monster.Enderman
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.phys.Vec3
@@ -21,6 +25,7 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
 
     private companion object {
         const val STRIKE_INTERVAL = 30
+        const val ENDERMEN_STRUCK = 5
     }
 
     object LightningAttackType : DragonAttackType {
@@ -68,6 +73,8 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
             .filter(::isPlayerExposed)
             .forEach(::strikePlayer)
 
+        strikeEndermen()
+
         shouldEnd = true
     }
 
@@ -112,26 +119,46 @@ class LightningAttack(dragon: EnderDragon) : AbstractDragonAttack(dragon) {
     private fun isPlayerExposed(player: Player): Boolean {
         if (player.isCreative || player.isSpectator || !player.isAlive) return false
 
-        val roofY = level.getHeight(Heightmap.Types.OCEAN_FLOOR, player.blockX, player.blockZ)
-        return player.blockY >= roofY
+        return isUnderOpenSky(player)
+    }
+
+    private fun isUnderOpenSky(entity: LivingEntity): Boolean {
+        val roofY = level.getHeight(Heightmap.Types.OCEAN_FLOOR, entity.blockX, entity.blockZ)
+        return entity.blockY >= roofY
     }
 
     private fun strikePlayer(player: Player) {
-        EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.MOB_SUMMONED)?.let {
-            it.snapTo(player.position())
-            it.setVisualOnly(true)
-            level.addFreshEntity(it)
-        }
-
-        val source = DragonDamageTypes.dragonLightning(level, dragon)
-        val damage = ModConfig.current.damage.lightning.forDifficulty(level.difficulty)
-        player.hurtServer(level, source, damage)
+        spawnBolt(player.position())
+        damage(player)
     }
 
-    private fun strikeDragon() {
+    private fun strikeEndermen() {
+        level.getEntitiesOfClass(Enderman::class.java, dragon.arenaBounds())
+            .filter { it.isAlive && isUnderOpenSky(it) }
+            .shuffled()
+            .take(ENDERMEN_STRUCK)
+            .forEach(::strikeEnderman)
+    }
+
+    private fun strikeEnderman(enderman: Enderman) {
+        spawnBolt(enderman.position(), silent = true)
+        level.playSound(null, enderman.x, enderman.y, enderman.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 2.0F, 0.5F + random * 0.2F)
+        damage(enderman)
+    }
+
+    private fun damage(entity: LivingEntity) {
+        val source = DragonDamageTypes.dragonLightning(level, dragon)
+        val damage = ModConfig.current.damage.lightning.forDifficulty(level.difficulty)
+        entity.hurtServer(level, source, damage)
+    }
+
+    private fun strikeDragon() = spawnBolt(dragon.position())
+
+    private fun spawnBolt(position: Vec3, silent: Boolean = false) {
         EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.MOB_SUMMONED)?.let {
-            it.snapTo(dragon.position())
+            it.snapTo(position)
             it.setVisualOnly(true)
+            it.isSilent = silent
             level.addFreshEntity(it)
         }
     }
